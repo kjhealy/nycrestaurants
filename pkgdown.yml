@@ -1,0 +1,8 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles: {}
+last_built: 2026-12-03T15:59Z
+urls:
+  reference: https://kjhealy.github.io/nycrestaurants/reference
+  article: https://kjhealy.github.io/nycrestaurants/articles
