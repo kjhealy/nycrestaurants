@@ -1,0 +1,122 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
+```
+
+# nycrestaurants <img src="man/figures/nycrestaurants.png" align="right" width="360">
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+The nycrestaurants package provides restaurant inspection results from the New York City Department of Health and Mental Hygiene (DOHMH), downloaded from [NYC OpenData](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j) on 2026-11-10. DOHMH extracted this version of the data on 2026-11-09, the "record date".
+
+DOHMH publishes inspections for restaurants and college cafeterias that hold an active permit on the record date, covering up to three years before each establishment's most recent inspection. Almost all inspections in this extract took place between 2023 and 2026. DOHMH drops establishments that close and violations that are dismissed on adjudication, so the data are not suitable for comparisons across years.
+
+The package contains four objects:
+
+- `nyc_restaurants_sf`: one row per establishment, with point geometry in EPSG:2263 (NAD83 / New York Long Island, ftUS). 813 establishments have no coordinates and have empty geometry.
+- `nyc_inspections_df`: one row per inspection.
+- `nyc_violations_df`: one row per violation citation.
+- `nyc_restaurant_inspections_df`: the flat DOHMH source table, with snake_case column names and typed date and numeric columns, one row per violation citation, plus one row for each inspection with no violations and each establishment not yet inspected (with a missing `inspection_date`). Establishments not yet inspected also appear in `nyc_restaurants_sf`, but not in `nyc_inspections_df`. The flat table has `latitude` and `longitude` columns in WGS84.
+
+`camis` is the DOHMH establishment identifier and links all four objects. An inspection is identified by `camis`, `inspection_date`, and `inspection_type`; use these three columns to join `nyc_violations_df` to `nyc_inspections_df`. `inspection_type` combines `inspection_program` (e.g. "Cycle Inspection") and `inspection_stage` (e.g. "Re-inspection"). `dba` ("doing business as") is the establishment's name. `score` is the inspection score, where lower is better: under 14 points on an initial inspection or re-inspection earns an A; on re-inspection, 14--27 points earns a B and 28 or more a C. An initial inspection scoring 14 or more has no grade (`NA`) until the re-inspection. `grade` is A, B, or C, or N (not yet graded), Z (grade pending), or P (grade pending on reopening), and is `NA` for inspections that do not produce a grade. The logical `gradable` column marks cycle and pre-permit (operational) initial inspections and re-inspections, the inspections that can produce a letter grade under DOHMH rules. See `?nyc_restaurant_inspections_df` for column definitions, grade codes, and caveats.
+
+The package code is MIT licensed. The data are published by the City of New York under the [NYC OpenData Terms of Use](https://www.nyc.gov/main/terms-of-use).
+
+## Installation
+
+``` r
+remotes::install_github("kjhealy/nycrestaurants")
+```
+
+## Load
+
+The examples below use the tidyverse and sf. sf is needed to work with `nyc_restaurants_sf` as a spatial object.
+
+```{r load, message = FALSE}
+library(tidyverse)
+library(sf)
+library(nycrestaurants)
+```
+
+## What's included
+
+```{r included}
+nyc_restaurants_sf
+
+nyc_inspections_df
+
+nyc_violations_df
+
+glimpse(nyc_restaurant_inspections_df)
+```
+
+## Examples
+
+### Most common critical violations
+
+The wording of a violation description can change over time for the same code, so this example takes the most recent description for each code.
+
+```{r violations}
+nyc_violations_df |>
+  filter(critical_flag == "Critical") |>
+  count(violation_code, sort = TRUE) |>
+  left_join(
+    nyc_violations_df |>
+      slice_max(inspection_date, by = violation_code, n = 1, with_ties = FALSE) |>
+      select(violation_code, violation_description),
+    by = "violation_code"
+  ) |>
+  slice_head(n = 10)
+```
+
+### Share of A grades by cuisine
+
+This example takes each establishment's most recent gradable inspection that resulted in an A, B, or C. Other grade codes mark pending or not-yet-graded results.
+
+```{r cuisine}
+latest_grades <- nyc_inspections_df |>
+  filter(gradable, grade %in% c("A", "B", "C")) |>
+  slice_max(inspection_date, by = camis, n = 1, with_ties = FALSE)
+
+latest_grades |>
+  left_join(st_drop_geometry(nyc_restaurants_sf), by = "camis") |>
+  summarize(
+    n = n(),
+    pct_a = mean(grade == "A") * 100,
+    .by = cuisine
+  ) |>
+  filter(n >= 250) |>
+  arrange(pct_a)
+```
+
+### Map of most recent grades
+
+Points are sorted so that B and C grades are drawn on top of A grades.
+
+```{r map, fig.height = 8, fig.width = 8, dpi = 300, fig.alt = "Map of New York City restaurants colored by most recent letter grade. Most points are blue for grade A; orange B and red C points are scattered across all five boroughs."}
+nyc_restaurants_sf |>
+  inner_join(latest_grades, by = "camis") |>
+  filter(!st_is_empty(geometry)) |>
+  arrange(grade) |>
+  ggplot() +
+  geom_sf(aes(color = grade), size = 0.2, alpha = 0.6) +
+  scale_color_manual(values = c(A = "#2c7bb6", B = "#fdae61", C = "#d7191c")) +
+  guides(color = guide_legend(override.aes = list(size = 3, alpha = 1))) +
+  labs(
+    title = "NYC Restaurants by Most Recent Letter Grade",
+    color = "Grade",
+    caption = "Data: NYC DOHMH via NYC OpenData"
+  ) +
+  theme_void()
+```

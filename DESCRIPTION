@@ -1,0 +1,25 @@
+Package: nycrestaurants
+Title: New York City Restaurant Inspection Results
+Version: 0.0.1.9000
+Authors@R: 
+    person("Kieran", "Healy", , "kjhealy@gmail.com", role = c("aut", "cre"),
+           comment = c(ORCID = "https://orcid.org/0000-0001-9114-981X"))
+Description: Restaurant inspection results from the New York City Department
+    of Health and Mental Hygiene (DOHMH). Provides establishments as an sf
+    point object in EPSG:2263, along with tibbles of inspections, violation
+    citations, and the flat source table of inspection results covering
+    roughly the three years prior to each restaurant's most recent
+    inspection.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends: 
+    R (>= 3.5)
+Suggests: 
+    sf (>= 1.0.0),
+    tibble (>= 3.0.0)
+LazyData: true
+LazyDataCompression: xz
+URL: https://github.com/kjhealy/nycrestaurants, https://kjhealy.github.io/nycrestaurants/
+BugReports: https://github.com/kjhealy/nycrestaurants/issues
+Config/roxygen2/version: 8.1.1
