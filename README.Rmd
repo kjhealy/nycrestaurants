@@ -16,6 +16,7 @@ knitr::opts_chunk$set(
 # nycrestaurants <img src="man/figures/nycrestaurants.png" align="right" width="360">
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/kjhealy/nycrestaurants/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kjhealy/nycrestaurants/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The nycrestaurants package provides restaurant inspection results from the New York City Department of Health and Mental Hygiene (DOHMH), downloaded from [NYC OpenData](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j) on 2026-11-10. DOHMH extracted this version of the data on 2026-11-09, the "record date".
