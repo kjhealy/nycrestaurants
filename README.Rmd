@@ -13,7 +13,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# nycrestaurants <img src="man/figures/nycrestaurants.png" align="right" width="360">
+# nycrestaurants <img src="man/figures/nycrestaurants.png" align="right" width="224">
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/kjhealy/nycrestaurants/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kjhealy/nycrestaurants/actions/workflows/R-CMD-check.yaml)

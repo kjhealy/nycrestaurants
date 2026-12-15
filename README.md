@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# nycrestaurants <img src="man/figures/nycrestaurants.png" align="right" width="360">
+# nycrestaurants <img src="man/figures/nycrestaurants.png" align="right" width="224">
 
 <!-- badges: start -->
 
